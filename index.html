@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Blockchain Demo - Chain Viewer</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; }
+    .block { border: 1px solid #ddd; padding: 12px; margin-bottom: 12px; border-radius: 6px; background: #fafafa; }
+    .tx { margin-left: 12px; padding: 6px; border-left: 3px solid #ccc; }
+    .button { padding: 8px 12px; border-radius: 6px; background: #2d7be2; color: white; text-decoration: none; display:inline-block; }
+    pre { white-space: pre-wrap; word-wrap: break-word; }
+  </style>
+</head>
+<body>
+  <h1>Blockchain Demo</h1>
+  <p>Node: <strong>{{ request.host }}</strong></p>
+
+  <h2>Actions</h2>
+  <p>
+    <a class="button" href="/mine">Mine a new block</a>
+    &nbsp;
+    <a class="button" href="/chain">View raw chain JSON</a>
+    &nbsp;
+    <a class="button" href="/keys/new">Generate a new keypair (for demo)</a>
+  </p>
+
+  <h2>Pending Transactions ({{ pending|length }})</h2>
+  {% if pending %}
+    {% for tx in pending %}
+      <div class="tx">
+        <b>Type:</b> {{ tx.type }} &nbsp; <b>Time:</b> {{ tx.timestamp|round(2) }}
+        <div><b>Payload:</b> <pre>{{ tx.payload | tojson(indent=2) }}</pre></div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p>No pending transactions.</p>
+  {% endif %}
+
+  <h2>Chain ({{ chain|length }} blocks)</h2>
+  {% for block in chain %}
+    <div class="block">
+      <b>Block {{ block.index }}</b> — <small>timestamp {{ block.timestamp }}</small>
+      <div><b>Previous Hash:</b> <code>{{ block.previous_hash }}</code></div>
+      <div><b>Proof:</b> {{ block.proof }}</div>
+      <div><b>Transactions:</b></div>
+      {% if block.transactions %}
+        {% for tx in block.transactions %}
+          <div class="tx">
+            <small><b>Type:</b> {{ tx.type }} &nbsp; <b>Time:</b> {{ tx.timestamp|default('n/a') }}</small>
+            <div><b>Payload:</b> <pre>{{ tx.payload | tojson(indent=2) }}</pre></div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="tx">No transactions</div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</body>
+</html>
